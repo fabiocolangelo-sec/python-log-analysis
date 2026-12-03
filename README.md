@@ -1,4 +1,4 @@
-Análise de Logs com Python — Blue Team
+Análise de Logs com Python Blue Team
 
 Sobre o projeto
 
