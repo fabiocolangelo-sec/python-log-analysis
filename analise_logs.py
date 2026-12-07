@@ -1,14 +1,16 @@
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ARQUIVO_LOGS = Path(__file__).with_name("logs.txt")
 LIMITE_FALHAS = 3
+LIMITE_CONTAS_POR_IP = 3
 
 
 def analisar_logs(caminho):
     tentativas_por_ip = Counter()
     sucessos_por_ip = Counter()
     falhas_por_conta = Counter()
+    contas_por_ip = defaultdict(set)
 
     with caminho.open("r", encoding="utf-8") as arquivo:
         for numero_linha, linha in enumerate(arquivo, start=1):
@@ -33,15 +35,17 @@ def analisar_logs(caminho):
             if status == "FALHA":
                 tentativas_por_ip[ip] += 1
                 falhas_por_conta[conta] += 1
+                # Guarda as contas diferentes que cada IP tentou acessar
+                contas_por_ip[ip].add(conta)
             elif status == "SUCESSO":
                 sucessos_por_ip[ip] += 1
             else:
                 print(f"Linha {numero_linha} ignorada: status desconhecido.")
 
-    return tentativas_por_ip, sucessos_por_ip, falhas_por_conta
+    return tentativas_por_ip, sucessos_por_ip, falhas_por_conta, contas_por_ip
 
 
-def exibir_relatorio(tentativas_por_ip, sucessos_por_ip, falhas_por_conta):
+def exibir_relatorio(tentativas_por_ip, sucessos_por_ip, falhas_por_conta, contas_por_ip):
     print("\nRELATÓRIO DE SEGURANÇA")
     print("----------------------")
 
@@ -79,6 +83,23 @@ def exibir_relatorio(tentativas_por_ip, sucessos_por_ip, falhas_por_conta):
     else:
         print("Nenhuma conta atingiu o limite definido.")
 
+    print("\nALERTAS DE IPs QUE TENTARAM ACESSAR VÁRIAS CONTAS")
+    alertas_varias_contas = [
+        (ip, contas)
+        for ip, contas in contas_por_ip.items()
+        if len(contas) >= LIMITE_CONTAS_POR_IP
+    ]
+
+    if alertas_varias_contas:
+        for ip, contas in sorted(alertas_varias_contas):
+            lista_contas = ", ".join(sorted(contas))
+            print(
+                f"ATENÇÃO: {ip} teve falhas em {len(contas)} contas diferentes: "
+                f"{lista_contas}."
+            )
+    else:
+        print("Nenhum IP atingiu o limite de contas diferentes.")
+
     print("\nANÁLISE CONCLUÍDA")
 
 
@@ -87,8 +108,8 @@ def main():
         print(f"Arquivo não encontrado: {ARQUIVO_LOGS.name}")
         return
 
-    tentativas_por_ip, sucessos_por_ip, falhas_por_conta = analisar_logs(ARQUIVO_LOGS)
-    exibir_relatorio(tentativas_por_ip, sucessos_por_ip, falhas_por_conta)
+    tentativas_por_ip, sucessos_por_ip, falhas_por_conta, contas_por_ip = analisar_logs(ARQUIVO_LOGS)
+    exibir_relatorio(tentativas_por_ip, sucessos_por_ip, falhas_por_conta, contas_por_ip)
 
 
 if __name__ == "__main__":
