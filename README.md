@@ -1,73 +1,73 @@
-Análise de Logs com Python Blue Team
+# Análise de Logs com Python | Blue Team
 
-Sobre o projeto
+Projeto prático de aprendizado em **Cibersegurança**, com foco em conceitos de **Blue Team** e atividades iniciais de um **Analista SOC N1**.
 
-Este projeto foi desenvolvido como exercício prático de aprendizado em Cibersegurança, com foco em atividades relacionadas ao Blue Team e à rotina de um analista SOC N1.
+O script utiliza registros fictícios de autenticação para contar falhas e sucessos por endereço IP e destacar padrões que merecem investigação.
 
-O objetivo é analisar registros fictícios de autenticação utilizando Python, identificando tentativas de login malsucedidas e acessos que merecem atenção.
+> **Objetivo educacional:** praticar análise básica de eventos de autenticação. Um alerta indica algo que merece verificação; não comprova, sozinho, uma invasão.
 
-Objetivos
+## O que o projeto faz
 
-Contabilizar tentativas de login malsucedidas.
+- Conta tentativas de login malsucedidas por endereço IP.
+- Conta autenticações bem-sucedidas por endereço IP.
+- Apresenta um pequeno relatório com falhas e sucessos.
+- Sinaliza para investigação os IPs com **três ou mais falhas**.
 
-Identificar acessos bem-sucedidos.
+## Tecnologias utilizadas
 
-Agrupar eventos por endereço IP.
+- Python 3
+- `collections.Counter`
+- GitHub
 
-Sinalizar comportamentos que merecem investigação.
+## Estrutura
 
-Tecnologias utilizadas
+```text
+python-log-analysis/
+└── analise_logs.py
+```
 
-Python 3
+## Como executar
 
-Biblioteca collections
+1. Instale o Python 3.
+2. Faça o download ou clone este repositório.
+3. Abra o terminal na pasta do projeto.
+4. Execute:
 
-GitHub
-
-⚙️ Como funciona
-
-O programa analisa registros fictícios de acesso e contabiliza as falhas e os sucessos de autenticação de cada endereço IP.
-
-Quando um IP apresenta três ou mais tentativas malsucedidas, ele é sinalizado para investigação.
-
-Como executar
-
-Tenha o Python 3 instalado.
-
-Baixe o arquivo analise_logs.py.
-
-Abra o terminal na pasta do arquivo.
-
-Execute:
-
+```bash
 python3 analise_logs.py
+```
 
-Resultado esperado
+## Exemplo do comportamento
 
-O programa identifica o endereço IP 192.168.1.10 com três tentativas malsucedidas e um acesso bem-sucedido.
+Os dados de demonstração são fictícios. No conjunto atual, o endereço `192.168.1.10` aparece com **três falhas** e **um acesso bem-sucedido**. Por atingir o limite definido no script, ele é listado para investigação.
 
-Esse comportamento merece investigação, mas não comprova, por si só, uma invasão.
+O resultado não determina se houve comprometimento. Em um ambiente real, seria necessário correlacionar outros eventos e contexto antes de concluir.
 
-Aprendizados
+## O que pratiquei
 
-Com este exercício, pratiquei:
+- Leitura e separação de registros de eventos.
+- Uso de contadores com Python.
+- Agrupamento de eventos por endereço IP.
+- Definição de um critério simples para destacar eventos.
+- Comunicação de um alerta sem tratá-lo como prova de incidente.
 
-Lógica de programação com Python.
+## Limitações atuais
 
-Contagem e organização de eventos.
+- Os registros são estáticos e fictícios, definidos diretamente no código.
+- O limite de três falhas está fixo no script.
+- O programa não consulta SIEM, rede ou sistemas reais.
+- Não realiza bloqueio de IP nem confirma incidentes.
 
-Análise básica de logs.
+## Próximas melhorias planejadas
 
-Identificação de comportamentos suspeitos.
+- Ler registros a partir de um arquivo externo.
+- Permitir configurar o limite de falhas.
+- Gerar relatório em CSV.
+- Adicionar testes automatizados e exemplos de saída.
 
-Fundamentos de monitoramento de segurança.
+## Autor
 
-Observação
+**Fabio Colangelo**  
+Estudos em Cybersecurity | Blue Team | SOC N1
 
-Os registros utilizados são fictícios e foram criados exclusivamente para fins educacionais.
-
-Este projeto faz parte dos meus estudos e da minha transição de carreira para Cibersegurança.
-
-Autor: Fabio Colangelo
-
-Área de estudo: Cybersecurity | Blue Team | SOC N1
+[GitHub](https://github.com/fabiocolangelo-sec)
