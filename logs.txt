@@ -1,0 +1,9 @@
+# Formato: STATUS | IP | CONTA
+FALHA | 192.168.1.10 | financeiro
+FALHA | 192.168.1.10 | financeiro
+FALHA | 192.168.1.10 | financeiro
+SUCESSO | 192.168.1.20 | vendas
+FALHA | 192.168.1.30 | administrador
+FALHA | 192.168.1.30 | administrador
+SUCESSO | 192.168.1.10 | financeiro
+FALHA | 192.168.1.40 | suporte
