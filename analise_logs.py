@@ -4,6 +4,7 @@ from pathlib import Path
 ARQUIVO_LOGS = Path(__file__).with_name("logs.txt")
 LIMITE_FALHAS = 3
 LIMITE_CONTAS_POR_IP = 3
+MAX_FALHAS_POR_CONTA_SPRAYING = 2
 
 
 def analisar_logs(caminho):
@@ -11,6 +12,7 @@ def analisar_logs(caminho):
     sucessos_por_ip = Counter()
     falhas_por_conta = Counter()
     contas_por_ip = defaultdict(set)
+    falhas_por_ip_conta = defaultdict(Counter)
 
     with caminho.open("r", encoding="utf-8") as arquivo:
         for numero_linha, linha in enumerate(arquivo, start=1):
@@ -35,17 +37,30 @@ def analisar_logs(caminho):
             if status == "FALHA":
                 tentativas_por_ip[ip] += 1
                 falhas_por_conta[conta] += 1
-                # Guarda as contas diferentes que cada IP tentou acessar
+                # Guarda as contas diferentes e as falhas de cada IP por conta
                 contas_por_ip[ip].add(conta)
+                falhas_por_ip_conta[ip][conta] += 1
             elif status == "SUCESSO":
                 sucessos_por_ip[ip] += 1
             else:
                 print(f"Linha {numero_linha} ignorada: status desconhecido.")
 
-    return tentativas_por_ip, sucessos_por_ip, falhas_por_conta, contas_por_ip
+    return (
+        tentativas_por_ip,
+        sucessos_por_ip,
+        falhas_por_conta,
+        contas_por_ip,
+        falhas_por_ip_conta,
+    )
 
 
-def exibir_relatorio(tentativas_por_ip, sucessos_por_ip, falhas_por_conta, contas_por_ip):
+def exibir_relatorio(
+    tentativas_por_ip,
+    sucessos_por_ip,
+    falhas_por_conta,
+    contas_por_ip,
+    falhas_por_ip_conta,
+):
     print("\nRELATÓRIO DE SEGURANÇA")
     print("----------------------")
 
@@ -100,6 +115,28 @@ def exibir_relatorio(tentativas_por_ip, sucessos_por_ip, falhas_por_conta, conta
     else:
         print("Nenhum IP atingiu o limite de contas diferentes.")
 
+    print("\nPOSSÍVEIS SINAIS DE PASSWORD SPRAYING")
+    alertas_spraying = []
+    for ip, falhas_contas in falhas_por_ip_conta.items():
+        contas_com_falha = len(falhas_contas)
+        poucas_falhas_por_conta = all(
+            total <= MAX_FALHAS_POR_CONTA_SPRAYING
+            for total in falhas_contas.values()
+        )
+        if contas_com_falha >= LIMITE_CONTAS_POR_IP and poucas_falhas_por_conta:
+            alertas_spraying.append((ip, falhas_contas))
+
+    if alertas_spraying:
+        for ip, falhas_contas in sorted(alertas_spraying):
+            print(
+                f"ATENÇÃO: {ip} teve falhas em {len(falhas_contas)} contas, "
+                "com poucas tentativas por conta."
+            )
+            for conta, total in sorted(falhas_contas.items()):
+                print(f"  - {conta}: {total} falha(s)")
+    else:
+        print("Nenhum possível sinal de password spraying identificado.")
+
     print("\nANÁLISE CONCLUÍDA")
 
 
@@ -108,8 +145,21 @@ def main():
         print(f"Arquivo não encontrado: {ARQUIVO_LOGS.name}")
         return
 
-    tentativas_por_ip, sucessos_por_ip, falhas_por_conta, contas_por_ip = analisar_logs(ARQUIVO_LOGS)
-    exibir_relatorio(tentativas_por_ip, sucessos_por_ip, falhas_por_conta, contas_por_ip)
+    (
+        tentativas_por_ip,
+        sucessos_por_ip,
+        falhas_por_conta,
+        contas_por_ip,
+        falhas_por_ip_conta,
+    ) = analisar_logs(ARQUIVO_LOGS)
+
+    exibir_relatorio(
+        tentativas_por_ip,
+        sucessos_por_ip,
+        falhas_por_conta,
+        contas_por_ip,
+        falhas_por_ip_conta,
+    )
 
 
 if __name__ == "__main__":
